@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+*.egg-info/
+.DS_Store
+# large files / model caches
+*.pt
+*.bin
+*.safetensors
+models/
+# keep result tables out of git until they are final
+results/*.tmp
