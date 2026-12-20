@@ -1,0 +1,11 @@
+# Core (needed for tests and the BM25 baseline): nothing but the standard library.
+# Dense retrieval + generation + demo:
+torch
+transformers>=4.41
+sentence-transformers
+accelerate
+gradio
+# Tests
+pytest
+# Pin the versions you actually used before the final release:
+#   pip freeze | grep -E "^(torch|transformers|sentence-transformers|accelerate|gradio)=="
