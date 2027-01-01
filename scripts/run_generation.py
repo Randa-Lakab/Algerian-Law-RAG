@@ -6,6 +6,7 @@ Then fill the empty `human_label` column (correct / wrong / abstained) for the r
 """
 import _common  # noqa: F401
 import argparse, csv, json, os, platform
+from arag.checker import numbers_not_in_gold
 from arag.data import load_passages, load_questions
 from arag.pipeline import RAGPipeline
 from arag.retrieval import BM25Retriever
@@ -30,8 +31,10 @@ else:
 from arag.generation import LLM
 pipe = RAGPipeline(retriever, LLM(args.model))
 
+text_by_id = {p.passage_id: p.text for p in passages}
 rows = []
 for q in questions:
+    gold_text = " ".join(text_by_id[g] for g in q.gold_ids)
     for s in args.settings:
         if s == "llm_alone":
             r = pipe.answer(q.question, use_retrieval=False)
@@ -41,7 +44,9 @@ for q in questions:
                      "answer": r["answer"], "sources": ";".join(pid for pid, _ in r["sources"]),
                      "gold": ";".join(q.gold_ids), "abstained": int(r["abstained"]),
                      "unsupported_numbers": ";".join(map(str, r["unsupported_numbers"])),
-                     "needs_review": int(r["needs_review"]), "human_label": "", "notes": ""})
+                     "needs_review": int(r["needs_review"]),
+                     "numbers_not_in_gold": ";".join(map(str, sorted(numbers_not_in_gold(r["answer"], gold_text, q.question)))),
+                     "human_label": "", "notes": ""})
         print(q.qid, s, "->", r["answer"][:80].replace("\n", " "))
 
 os.makedirs(os.path.dirname(args.out), exist_ok=True)

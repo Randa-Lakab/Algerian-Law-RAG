@@ -14,7 +14,7 @@ class RAGPipeline:
         if not use_retrieval:   # baseline: LLM alone
             ans = self.llm.chat([{"role": "system", "content": prompts.SYSTEM_ALONE},
                                  {"role": "user", "content": question}])
-            return {"answer": ans, "sources": [], "unsupported_numbers": sorted(unsupported_numbers(ans, "")),
+            return {"answer": ans, "sources": [], "unsupported_numbers": [],   # no source to check against
                     "abstained": prompts.ABSTAIN_PHRASE in ans, "needs_review": True}
         hits = self.retriever.retrieve(question, k)
         context = "\n".join(f"[{p.passage_id}] {p.text}" for p, _ in hits)
