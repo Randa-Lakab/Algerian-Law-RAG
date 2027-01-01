@@ -9,7 +9,7 @@ Q = load_questions(os.path.join(ROOT, "data/sample/questions.csv"))
 
 
 def test_loaders():
-    assert len(P) == 8 and len(Q) == 12
+    assert len(P) == 30 and len(Q) == 20
     assert any(not q.gold_ids for q in Q)          # unanswerable questions exist
 
 
