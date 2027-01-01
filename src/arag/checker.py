@@ -42,3 +42,11 @@ def extract_numbers(text: str) -> Set[int]:
 def unsupported_numbers(answer: str, context: str) -> Set[int]:
     """Numbers that appear in the answer but not in the source passage(s)."""
     return extract_numbers(answer) - extract_numbers(context)
+
+
+def numbers_not_in_gold(answer: str, gold_text: str, question: str = "") -> Set[int]:
+    """Numbers in an answer found neither in the gold passage(s) nor in the question.
+
+    The reference does not depend on what was retrieved, so LLM-alone and RAG can be compared.
+    """
+    return extract_numbers(answer) - extract_numbers(gold_text) - extract_numbers(question)
