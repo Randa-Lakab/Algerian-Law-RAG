@@ -45,7 +45,7 @@ for q in questions:
                      "gold": ";".join(q.gold_ids), "abstained": int(r["abstained"]),
                      "unsupported_numbers": ";".join(map(str, r["unsupported_numbers"])),
                      "needs_review": int(r["needs_review"]),
-                     "numbers_not_in_gold": ";".join(map(str, sorted(numbers_not_in_gold(r["answer"], gold_text, q.question)))),
+                     "numbers_not_in_gold": ";".join(map(str, sorted(numbers_not_in_gold(r["answer"], gold_text, q.question, text_by_id)))),
                      "human_label": "", "notes": ""})
         print(q.qid, s, "->", r["answer"][:80].replace("\n", " "))
 
