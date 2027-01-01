@@ -20,7 +20,8 @@ class RAGPipeline:
         context = "\n".join(f"[{p.passage_id}] {p.text}" for p, _ in hits)
         ans = self.llm.chat([{"role": "system", "content": prompts.SYSTEM_RAG},
                              {"role": "user", "content": prompts.rag_user_message(context, question)}])
-        bad = sorted(unsupported_numbers(ans, " ".join(p.text for p, _ in hits)))
+        bad = sorted(unsupported_numbers(ans, " ".join(p.text for p, _ in hits),
+                                         [p.passage_id for p, _ in hits]))
         abstained = prompts.ABSTAIN_PHRASE in ans
         return {"answer": ans, "sources": [(p.passage_id, p.text) for p, _ in hits],
                 "unsupported_numbers": bad, "abstained": abstained,
