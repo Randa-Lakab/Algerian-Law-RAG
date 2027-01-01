@@ -5,7 +5,7 @@ Handles digits (Latin and Arabic-Indic) and common Arabic number words
 not the rest of the meaning, and unusual spellings can be missed or can cause false alarms.
 """
 import re
-from typing import Set
+from typing import Iterable, Set
 
 from .text_utils import normalize_ar, to_ascii_digits
 
@@ -27,6 +27,22 @@ _UNITS = {"واحد": 1, "واحده": 1, "اثنان": 2, "اثنين": 2, "ث�
 _WORDS = {**_TENS, **_DUAL, **_UNITS}
 
 
+# "p001" / "P01", bare or bracketed: the labels the pipeline puts in front of passages
+_PASSAGE_ID = re.compile(r"(?<![A-Za-z0-9])[Pp]\d+(?![A-Za-z0-9])")
+
+
+def strip_citations(text: str, ids: Iterable[str] = ()) -> str:
+    """Remove passage citations so that their digits are not read as quantities.
+
+    Ids in another format are removed only when bracketed, so a plain number is never dropped.
+    """
+    ids = [i for i in ids if i]
+    if ids:
+        known = "|".join(map(re.escape, sorted(ids, key=len, reverse=True)))
+        text = re.sub(rf"\[\s*(?:{known})(?:\s*[,;،]\s*(?:{known}))*\s*\]", " ", text)
+    return _PASSAGE_ID.sub(" ", text)
+
+
 def extract_numbers(text: str) -> Set[int]:
     t = to_ascii_digits(normalize_ar(text))
     t = _TEEN_RE.sub(lambda m: f" {10 + _TEEN_UNITS[m.group(1)]} ", t)
@@ -39,14 +55,15 @@ def extract_numbers(text: str) -> Set[int]:
     return found
 
 
-def unsupported_numbers(answer: str, context: str) -> Set[int]:
+def unsupported_numbers(answer: str, context: str, ids: Iterable[str] = ()) -> Set[int]:
     """Numbers that appear in the answer but not in the source passage(s)."""
-    return extract_numbers(answer) - extract_numbers(context)
+    return extract_numbers(strip_citations(answer, ids)) - extract_numbers(context)
 
 
-def numbers_not_in_gold(answer: str, gold_text: str, question: str = "") -> Set[int]:
+def numbers_not_in_gold(answer: str, gold_text: str, question: str = "",
+                        ids: Iterable[str] = ()) -> Set[int]:
     """Numbers in an answer found neither in the gold passage(s) nor in the question.
 
     The reference does not depend on what was retrieved, so LLM-alone and RAG can be compared.
     """
-    return extract_numbers(answer) - extract_numbers(gold_text) - extract_numbers(question)
+    return extract_numbers(strip_citations(answer, ids)) - extract_numbers(gold_text) - extract_numbers(question)
